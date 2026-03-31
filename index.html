@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>HACKER BET RTP</title>
+<meta name="color-scheme" content="dark"/>
+<style>
+  :root{
+    --bg1:#0b1210; --bg2:#0e2a1f; --bg3:#11573e;
+    --panel:#101417; --panel2:#0e1215; --line:#243139;
+    --text:#f3f6f4; --muted:#c7d2cc;
+    --gold1:#fff1b3; --gold2:#ffd66c; --gold3:#cda249;
+    --ok1:#35e08e; --ok2:#56f2a7;
+    --mid1:#ffe66a; --mid2:#ffca55;
+    --bad1:#ff6b66; --bad2:#ff4343;
+    --shadow:0 14px 34px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0;}
+  body{
+    color:var(--text);
+    background: radial-gradient(60% 80% at 10% -10%, rgba(90,255,190,.10), transparent 60%),
+                radial-gradient(65% 80% at 90% -10%, rgba(90,255,190,.08), transparent 60%),
+                linear-gradient(180deg,var(--bg1),var(--bg2) 45%,var(--bg3));
+    font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial;
+    overflow-x:hidden;
+  }
+
+  /* LOGIN */
+  #login{position:fixed; inset:0; z-index:99; display:grid; place-items:center;
+    background: radial-gradient(120% 80% at 50% -20%, rgba(255,215,120,.15), transparent 50%),
+                linear-gradient(180deg,#0b1210 0%, #0e2a1f 55%, #11573e 100%);}
+  .scan{position:absolute; left:0; right:0; height:140px; pointer-events:none; overflow:hidden;}
+  .scan.top{top:0} .scan.bottom{bottom:0; transform:scaleY(-1)}
+  .beam{position:absolute; left:-20%; width:140%; height:2px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent);
+    filter:blur(.6px); animation:beam 3.4s linear infinite;}
+  .beam:nth-child(2){top:28px; animation-duration:4.1s; opacity:.55}
+  .beam:nth-child(3){top:56px; animation-duration:5s; opacity:.35}
+  .beam:nth-child(4){top:84px; animation-duration:3.1s; opacity:.45}
+  @keyframes beam{from{transform:translateX(-12%)} to{transform:translateX(12%)}}
+
+  .box{width:min(94%,480px); background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid #2a343b; border-radius:22px; padding:22px 18px 18px; backdrop-filter:blur(8px);
+    box-shadow:0 0 0 1px rgba(0,0,0,.45), 0 26px 40px rgba(0,0,0,.55), 0 0 60px rgba(255,220,120,.15);
+    text-align:center; position:relative;}
+  .login-title{margin:2px 0 14px; font-size:clamp(21px,5.8vw,27px); font-weight:1000; letter-spacing:.08em;
+    color:transparent; background:linear-gradient(180deg,var(--gold1),var(--gold2),var(--gold3));
+    -webkit-background-clip:text; background-clip:text; text-transform:uppercase;
+    text-shadow:0 8px 22px rgba(0,0,0,.55); animation:shine 5s linear infinite, titlePulse 2.2s ease-in-out infinite;}
+  @keyframes shine{0%{filter:drop-shadow(0 0 10px rgba(255,235,170,.25))} 50%{filter:drop-shadow(0 0 22px rgba(255,235,170,.55))} 100%{filter:drop-shadow(0 0 10px rgba(255,235,170,.25))}}
+  @keyframes titlePulse{0%,100%{transform:translateY(0)} 50%{transform:translateY(-1px)}}
+
+  .in{width:min(92%,360px); padding:12px 14px; font-size:16px; border-radius:12px; border:1px solid #2a343b;
+    background:#0e1417; color:#eaf3ee; box-shadow:inset 0 0 0 1px rgba(255,255,255,.05), 0 0 0 2px rgba(255,220,120,.15);}
+  .btn{margin-top:12px; padding:12px 20px; border-radius:12px; border:1px solid #2a343b;
+    background:linear-gradient(180deg,#ffd86a,#e7b84a); color:#101413; font-weight:1000; cursor:pointer;
+    box-shadow:0 14px 24px rgba(0,0,0,.45), 0 0 22px rgba(255,220,120,.35);}
+  .btn:active{transform:translateY(1px)}
+  .hint{margin-top:10px; color:#d9e6df; letter-spacing:.22em; font-weight:900; opacity:.9}
+
+  /* DASHBOARD */
+  .wrap{max-width:1100px; margin:0 auto; padding:18px; display:none}
+  .title{font-size:clamp(28px,7vw,58px); font-weight:1000; letter-spacing:.04em; color:transparent;
+    background:linear-gradient(180deg,var(--gold1),var(--gold2),var(--gold3));
+    -webkit-background-clip:text; background-clip:text; text-transform:uppercase;
+    filter:drop-shadow(0 10px 28px rgba(0,0,0,.65)); animation:shine 5s linear infinite, titlePulse 2.2s ease-in-out infinite;}
+  .sub{margin-top:6px; font-weight:900; letter-spacing:.22em; color:#dfe8e4; opacity:.95}
+
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line);
+    border-radius:22px; padding:16px; box-shadow:var(--shadow)}
+
+  .grid{display:grid; gap:14px; grid-template-columns:repeat(2, minmax(0,1fr));}
+  @media(min-width:1020px){.grid{grid-template-columns:repeat(3, minmax(0,1fr));}}
+
+  .card{border:1px solid #242e35; border-radius:18px; padding:12px 12px 14px;
+    background:linear-gradient(180deg,#141a1e,#0f1215); box-shadow:0 10px 22px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.25);
+    position:relative; overflow:hidden;}
+  .head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px}
+  .name{font-weight:1000}
+  .chip{display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px;
+    font-size:11px; font-weight:900; letter-spacing:.04em; border:1px solid #2a343b;
+    background:#131a1f; color:#cfe2da;}
+  .chip.ok{border-color:#2ee39f; background:rgba(46,227,159,.12); color:#b8ffe7}
+  .chip.mid{border-color:#ffc958; background:rgba(255,220,120,.12); color:#fff1c7}
+  .chip.bad{border-color:#ff877f; background:rgba(255,120,110,.12); color:#ffd6d2}
+
+  .bar{position:relative; height:22px; background:#0f1519; border:1px solid #26323b; border-radius:999px; overflow:hidden}
+  .fill{position:absolute; inset:0 auto 0 0; width:0%;}
+  .fill.ok{background:linear-gradient(90deg,var(--ok1),var(--ok2)); box-shadow:inset 0 0 8px rgba(0,0,0,.25), 0 0 16px rgba(60,255,190,.35); animation:flow 6s linear infinite, pulse 1.8s ease-in-out infinite;}
+  .fill.mid{background:linear-gradient(90deg,var(--mid1),var(--mid2)); animation:flow 6s linear infinite, pulse 2.2s ease-in-out infinite;}
+  .fill.bad{background:linear-gradient(90deg,var(--bad1),var(--bad2)); box-shadow:inset 0 0 6px rgba(0,0,0,.25); animation:pulse 2.6s ease-in-out infinite;}
+  @keyframes flow{0%{background-position:0% 0} 100%{background-position:200% 0}}
+  @keyframes pulse{0%,100%{filter:brightness(1)} 50%{filter:brightness(1.15)}}
+
+  .pct{margin-top:6px; text-align:right; font-weight:1000; font-variant-numeric:tabular-nums}
+
+  .toasts{position:fixed; left:12px; bottom:12px; display:flex; flex-direction:column; gap:10px; z-index:50}
+  .toast{display:flex; gap:10px; align-items:center; min-width:260px; max-width:360px;
+    background:rgba(14,16,18,.92); border:1px solid #2a3036; border-radius:16px; padding:10px 12px;
+    box-shadow:var(--shadow); animation:toastIn .35s ease;}
+  @keyframes toastIn{from{transform:translateY(8px);opacity:0} to{transform:translateY(0);opacity:1}}
+  .av{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-weight:1000;color:#0b1410;
+      box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+  .tmsg{font-size:13px;color:#eaf5ee}
+  .tmsg b{color:#fff}
+  .tmuted{font-size:12px;color:#a8b3ad}
+
+  .btn-deposito-fixo{
+    position:fixed; bottom:15px; left:50%; transform:translateX(-50%);
+    background:linear-gradient(180deg, #00ff88, #00cc66); color:#000;
+    padding:16px 45px; font-size:19px; font-weight:1000; border:none; border-radius:50px;
+    box-shadow:0 0 30px #00ff88; z-index:999; letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="scan top">
+    <div class="beam" style="top:10px"></div><div class="beam"></div><div class="beam"></div><div class="beam"></div>
+  </div>
+  <div class="box">
+    <div class="login-title">HACKER BET RTP - ACESSO RESTRITO<br>AUTORIZADA APENAS PARA MEMBROS</div>
+    <input id="pw" class="in" type="password" placeholder="Digite a senha" autofocus/>
+    <div><button class="btn" id="enter">ENTRAR</button></div>
+    <div class="hint">HACKER BET RTP</div>
+  </div>
+  <div class="scan bottom">
+    <div class="beam" style="top:10px"></div><div class="beam"></div><div class="beam"></div><div class="beam"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="wrap" id="app">
+  <header style="text-align:center;margin:4px 0 14px">
+    <h1 class="title">HACKER BET RTP</h1>
+    <div class="sub">RTP AO VIVO • ACESSO RESTRITO</div>
+  </header>
+
+  <section class="panel">
+    <div style="background:#0e1417;border-radius:18px;padding:15px;margin-bottom:20px;text-align:center;">
+      <strong style="color:#ffd66c;">Calculadora de Retorno</strong><br><br>
+      Aposta (R$): <input id="aposta" type="number" value="100" style="width:90px;background:#14181c;color:#fff;border:1px solid #2a343b;padding:8px;border-radius:8px;">
+      RTP (%): <input id="rtp" type="number" value="96" style="width:90px;background:#14181c;color:#fff;border:1px solid #2a343b;padding:8px;border-radius:8px;">
+      <button onclick="calcular()" style="margin-top:10px;padding:10px 24px;background:#35e08e;color:#000;font-weight:1000;border:none;border-radius:12px;">Calcular</button>
+      <p id="resultado" style="margin-top:12px;font-weight:1000;color:#56f2a7;font-size:19px;"></p>
+    </div>
+
+    <div class="grid" id="lista"></div>
+  </section>
+</div>
+
+<button onclick="window.open('https://w1-arcticpg9.com/?id=748511024', '_blank')" class="btn-deposito-fixo">
+  💰 DEPOSITAR AGORA E PEGAR RTP ALTO 💰
+</button>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ====== 20 SENHAS ====== */
+const PASSWORDS = [
+"482917","905163","274680","631459","118742","790254","356901","642885","019374","508226",
+"937140","265891","774203","420568","693017","851934","302776","986452","147690","559281"
+];
+
+/* ====== LOGIN ====== */
+const loginEl = document.getElementById("login");
+const appEl = document.getElementById("app");
+document.getElementById("enter").addEventListener("click", tryEnter);
+document.getElementById("pw").addEventListener("keydown", e => { if(e.key==="Enter") tryEnter(); });
+
+function tryEnter(){
+  const pw = document.getElementById("pw").value.trim();
+  if(PASSWORDS.includes(pw)){
+    loginEl.style.display = "none";
+    appEl.style.display = "block";
+  } else {
+    alert("Senha inválida.");
+  }
+}
+
+/* ====== SLOTS ====== */
+const JOGOS = [
+"Fishing Master-WG","Leopard Of Gold-WG","Candy party-WG","Super fruit Machine-WG",
+"Night Market-FC","Chinese New Year-FC","Grand Blue-FC",
+"Joker's Jewels-PP","Big Bass Splash-PP","Gates Of Olympus-PP","Gold Party-PP",
+"Sugar Rush-PP","Big Bass Bonanza-PP","Big bass Bonanza 1000-PP","Bigger Bass Splash-PP",
+"Angel vs Sinner-PP","Sweet Bonanza 1000-PP","Raging Waterfall Megaways-PP",
+"Big Bass Floats My Boat-PP","Mustang Gold Megaways-PP","Big Bass Halloween-PP",
+"Starlight Princess Pachi-PP","Diamond Strike-PP","Wild Gladiators-PP",
+"Sweet Bonanza Xmas-PP","Fire Strike-PP","Sweet Bonanza-PP","5 Lions Megaways-PP",
+"Hot Fiesta-PP","Wild Booster-PP","Hot to Burn-PP","Crash patrol-PP",
+"Fortune Tiger-PG","Fortune Rabbit-PG","Fortune Ox-PG","Fortune Snake-PG",
+"Fortune Dragon-PG","Fortune Mouse-PG","Wild Bandito-PG","Cash Mania-PG",
+"Dragon Tiger Luck-PG","Jungle Delight-PG","Ganesha Fortune-PG","Double Fortune-PG",
+"Lucky Piggy-PG","Mahjong Ways 2-PG","Mahjong Ways-PG","Bikini Paradise-PG",
+"Ways Of The Qilin-PG","Circus Delight-PG","Geisha Revenge-PG","Chocolate Deluxe-PG",
+"Shark Hunter-PG"
+];
+
+/* ====== RTP + RENDER ====== */
+const WINDOW_MS = 20*60*1000;
+const bucket = () => Math.floor(Date.now()/WINDOW_MS);
+const hashStr = s => { let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+const xorshift32 = seed => { let x=seed>>>0; return ()=>{ x^=x<<13; x^=x>>>17; x^=x<<5; return (x>>>0)/4294967296; } }
+
+function gerarRTPs(){
+  const b = bucket();
+  return JOGOS.map((nome)=>{
+    const r = xorshift32(hashStr(nome+'|'+b+'|HACKER'))();
+    const val = Math.floor(15 + r * (99-15));
+    let band = "mid"; if(val >= 75) band="ok"; else if(val <= 45) band="bad";
+    return {nome, rtp: val, band};
+  }).sort((a,b)=> (b.band==="ok")-(a.band==="ok") || b.rtp-a.rtp);
+}
+
+function pct(n){ return n.toFixed(0) + "%"; }
+
+function renderLista(){
+  const grid = document.getElementById("lista");
+  grid.innerHTML = "";
+  const rows = gerarRTPs();
+  rows.forEach(it=>{
+    const card = document.createElement("div"); card.className="card";
+    const head = document.createElement("div"); head.className="head";
+    const name = document.createElement("div"); name.className="name"; name.textContent = it.nome;
+    const pill = document.createElement("span"); pill.className = `chip ${it.band}`;
+    pill.textContent = it.band==="ok" ? "HOT" : it.band==="bad" ? "LOW" : "MED";
+    head.appendChild(name); head.appendChild(pill);
+
+    const bar = document.createElement("div"); bar.className="bar";
+    const fill = document.createElement("div"); fill.className = `fill ${it.band}`;
+    fill.style.width = Math.max(0, Math.min(100, it.rtp)) + "%";
+    bar.appendChild(fill);
+
+    const p = document.createElement("div"); p.className="pct"; p.textContent = pct(it.rtp);
+
+    card.appendChild(head); card.appendChild(bar); card.appendChild(p);
+    grid.appendChild(card);
+  });
+}
+renderLista();
+setInterval(renderLista, 6000);
+
+/* ====== TOASTS ====== */
+const NICKS = ["Anavit","BrunoS","Vitorgome","LaraP","CamilaM","JoaoV","BiaR","RafaK","GustavoT","LetiF","PauloHen","MarinaA","CarolZ","DiegoX","NandaC","FelipeN","AnaLu","ThalesG","DudaQ","CrisP","Mirela","Kauan","IgorM","SofiaL","Yasmin","Heitor","Livia","Nicolas","Pietra","Murilo","GabiS","LeoM","GuiF","Ruan","ValS","NayAra","Breno","Cauan","Dante","Ravi"];
+function rnd(a,b){ return Math.floor(Math.random()*(b-a+1))+a }
+function money(n){ return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}) }
+function nick(){ const base=NICKS[rnd(0,NICKS.length-1)]; const d=String(rnd(1000,9999)); return `\( {base}- \){d}****`; }
+const MSGS = [
+  (u,v,j)=>`🧩 <b>${u}</b> ganhou ${v} no ${j}`,
+  (u,v,j)=>`🛡️ <b>${u}</b> sacou ${v} no ${j}`,
+  (u,v,j)=>`⚙️ <b>${u}</b> bateu ${v} jogando ${j}`
+];
+function toast(){
+  const u = nick();
+  const j = JOGOS[rnd(0,JOGOS.length-1)];
+  const v = money(rnd(40,6000));
+  const t = document.createElement("div"); t.className="toast";
+  const av = document.createElement("div"); av.className="av"; av.textContent = u[0].toUpperCase();
+  const hue = rnd(90,150); av.style.background = `conic-gradient(from 180deg, hsl(\( {hue} 90% 80%), hsl( \){hue} 70% 60%), hsl(\( {hue} 70% 50%), hsl( \){hue} 90% 80%))`;
+  t.appendChild(av);
+  const box = document.createElement("div");
+  const line = document.createElement("div"); line.className="tmsg"; line.innerHTML = MSGS[rnd(0,MSGS.length-1)](u,v,j);
+  const small = document.createElement("div"); small.className="tmuted"; small.textContent = "agora mesmo";
+  box.appendChild(line); box.appendChild(small); t.appendChild(box);
+  const area = document.getElementById("toasts"); area.prepend(t);
+  const all = [...area.querySelectorAll(".toast")]; if(all.length>6) all.slice(6).forEach(el=>el.remove());
+  setTimeout(()=>{ t.style.opacity=0; t.style.transform="translateY(6px)"; setTimeout(()=>t.remove(),280); }, 9000);
+}
+(function startToasts(){ const next=()=>{ toast(); setTimeout(next, rnd(12000,24000)); }; setTimeout(next, rnd(1000,2000)); })();
+
+/* ====== CALCULADORA ====== */
+function calcular() {
+  const aposta = parseFloat(document.getElementById("aposta").value) || 100;
+  const rtp = parseFloat(document.getElementById("rtp").value) || 96;
+  const retorno = (aposta * rtp / 100).toFixed(2);
+  document.getElementById("resultado").innerHTML = `Retorno estimado: R$ ${retorno}`;
+}
+</script>
+</body>
+</html>
